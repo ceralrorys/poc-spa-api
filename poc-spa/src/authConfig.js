@@ -1,0 +1,22 @@
+export const msalConfig = {
+  auth: {
+    clientId: "ad977a34-7d7d-44c2-8960-1eff6658d4c2",
+    authority: "https://login.microsoftonline.com/4b8844ad-0e93-499e-b407-906a087b9b71",
+    redirectUri: "http://localhost:5173",
+  },
+  cache: {
+    cacheLocation: "sessionStorage",
+  },
+  system: {
+    popupBridgeTimeout: 300000,
+    iframeBridgeTimeout: 300000,
+  },
+};
+
+export const loginRequest = {
+  scopes: ["User.Read"],
+};
+
+export const apiRequest = {
+  scopes: ["api://221f1109-dea1-43f4-b15f-338a9248d7be/Tasks.Read"],
+};

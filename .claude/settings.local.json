@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-NetTCPConnection -LocalPort 5173 -ErrorAction SilentlyContinue | Select-Object -Property OwningProcess | ForEach-Object { Get-Process -Id $_.OwningProcess })"
+    ]
+  }
+}
