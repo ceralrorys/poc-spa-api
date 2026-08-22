@@ -8,8 +8,12 @@ export const msalConfig = {
     cacheLocation: "sessionStorage",
   },
   system: {
-    popupBridgeTimeout: 300000,
-    iframeBridgeTimeout: 300000,
+    // msal-browser can't detect a manually closed popup (browsers block
+    // cross-origin popup.closed checks), so it only recovers via this
+    // timeout. Keep it short enough that a cancelled sign-in doesn't leave
+    // the UI stuck disabled for minutes.
+    popupBridgeTimeout: 60000,
+    iframeBridgeTimeout: 60000,
   },
 };
 
