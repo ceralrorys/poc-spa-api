@@ -32,6 +32,14 @@ app.MapGet("/tasks", () => new[]
 .RequireAuthorization()
 .RequireScope("Tasks.Read");
 
+app.MapGet("/breakfast-list", () => new[]
+{
+    new { id = 1, title = "Scrambled eggs" },
+    new { id = 2, title = "Avocado toast" }
+})
+.RequireAuthorization()
+.RequireScope("Breakfast.Read");
+
 app.Run();
 
 static class ScopeExtensions

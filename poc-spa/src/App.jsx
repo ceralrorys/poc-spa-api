@@ -1,31 +1,37 @@
 import { useState } from "react";
 import { useMsal, AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
 import { InteractionRequiredAuthError, InteractionStatus } from "@azure/msal-browser";
-import { loginRequest, apiRequest } from "./authConfig";
+import { loginRequest, apiRequest, breakfastRequest } from "./authConfig";
 
 export default function App() {
   const { instance, inProgress } = useMsal();
   const [token, setToken] = useState("");
   const [tasks, setTasks] = useState([]);
+  const [breakfast, setBreakfast] = useState([]);
   const [authError, setAuthError] = useState("");
 
-  const callApi = async () => {
+  // Acquire an access token for the given scope (silent first, popup as a
+  // fallback when interaction is required), call the endpoint, and hand the
+  // JSON to setItems.
+  const callApi = async (tokenRequest, url, setItems) => {
     try {
-      const result = await instance.acquireTokenSilent(apiRequest);
-      const response = await fetch("http://localhost:5258/tasks", {
+      let result;
+      try {
+        result = await instance.acquireTokenSilent(tokenRequest);
+      } catch (error) {
+        if (error instanceof InteractionRequiredAuthError) {
+          result = await instance.acquireTokenPopup(tokenRequest);
+        } else {
+          throw error;
+        }
+      }
+      const response = await fetch(url, {
         headers: { Authorization: `Bearer ${result.accessToken}` },
       });
-      setTasks(await response.json());
+      setItems(await response.json());
     } catch (error) {
-      if (error instanceof InteractionRequiredAuthError) {
-        const result = await instance.acquireTokenPopup(apiRequest);
-        const response = await fetch("http://localhost:5258/tasks", {
-          headers: { Authorization: `Bearer ${result.accessToken}` },
-        });
-        setTasks(await response.json());
-      } else {
-        console.error(error);
-      }
+      console.error(error);
+      setAuthError(error.message);
     }
   };
     
@@ -59,9 +65,23 @@ export default function App() {
         >
           Sign out
         </button>
-        <button onClick={callApi} style={{ marginLeft: 8 }}>Load tasks</button>
+        <button
+          onClick={() => callApi(apiRequest, "http://localhost:5258/tasks", setTasks)}
+          style={{ marginLeft: 8 }}
+        >
+          Load tasks
+        </button>
+        <button
+          onClick={() => callApi(breakfastRequest, "http://localhost:5258/breakfast-list", setBreakfast)}
+          style={{ marginLeft: 8 }}
+        >
+          Load breakfast
+        </button>
           <ul>
             {tasks.map((t) => <li key={t.id}>{t.title}</li>)}
+          </ul>
+          <ul>
+            {breakfast.map((b) => <li key={b.id}>{b.title}</li>)}
           </ul>
       </AuthenticatedTemplate>
     </div>

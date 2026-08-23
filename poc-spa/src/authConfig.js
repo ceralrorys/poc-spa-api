@@ -24,3 +24,7 @@ export const loginRequest = {
 export const apiRequest = {
   scopes: ["api://221f1109-dea1-43f4-b15f-338a9248d7be/Tasks.Read"],
 };
+
+export const breakfastRequest = {
+  scopes: ["api://221f1109-dea1-43f4-b15f-338a9248d7be/Breakfast.Read"],
+};
