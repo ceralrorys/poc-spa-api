@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useMsal, AuthenticatedTemplate, UnauthenticatedTemplate } from "@azure/msal-react";
 import { InteractionRequiredAuthError, InteractionStatus } from "@azure/msal-browser";
-import { loginRequest, apiRequest, breakfastRequest } from "./authConfig";
+import { loginRequest, apiRequest, breakfastRequest, adoRequest } from "./authConfig";
 
 export default function App() {
   const { instance, inProgress } = useMsal();
   const [token, setToken] = useState("");
   const [tasks, setTasks] = useState([]);
   const [breakfast, setBreakfast] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [authError, setAuthError] = useState("");
 
   // Acquire an access token for the given scope (silent first, popup as a
@@ -77,11 +78,21 @@ export default function App() {
         >
           Load breakfast
         </button>
+        <button
+          // The ADO REST API returns { count, value: [...] }, so unwrap .value.
+          onClick={() => callApi(adoRequest, "http://localhost:5258/ado/projects", (json) => setProjects(json.value ?? []))}
+          style={{ marginLeft: 8 }}
+        >
+          Load ADO projects
+        </button>
           <ul>
             {tasks.map((t) => <li key={t.id}>{t.title}</li>)}
           </ul>
           <ul>
             {breakfast.map((b) => <li key={b.id}>{b.title}</li>)}
+          </ul>
+          <ul>
+            {projects.map((p) => <li key={p.id}>{p.name}</li>)}
           </ul>
       </AuthenticatedTemplate>
     </div>

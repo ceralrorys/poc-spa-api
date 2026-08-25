@@ -1,0 +1,82 @@
+<svg width="100%" viewBox="0 0 680 524" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>OBO vs Managed Identity auth flow for poc-api calling Azure DevOps</title>
+<desc>Both setups: the SPA gets a token for poc-api, which exchanges with Entra ID and calls Azure DevOps. In OBO the exchange needs a client secret and Azure DevOps sees the signed-in user. With managed identity there is no secret and Azure DevOps sees the API app itself.</desc>
+<defs>
+<marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto-start-reverse"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#888780" stroke-width="1.5"/></marker>
+<marker id="ah2" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#888780" stroke-width="1.5"/></marker>
+</defs>
+<style>
+.t{font-size:14px;font-weight:500;fill:#2C2C2A}
+.ts{font-size:12px;font-weight:400;fill:#5F5E5A}
+.th{font-size:14px;font-weight:500;fill:#2C2C2A}
+.box{fill:#F1EFE8;stroke:#B4B2A9;stroke-width:1}
+.teal{fill:#E1F5EE;stroke:#1D9E75;stroke-width:1}
+.tealtx{fill:#0F6E56}
+.arr{stroke:#888780;stroke-width:1.5;fill:none}
+</style>
+
+<text class="th" x="40" y="26">Current — On-Behalf-Of (OBO)</text>
+<text class="ts" x="640" y="26" text-anchor="end">Teal marks what changes</text>
+
+<rect class="box" x="250" y="40" width="140" height="48" rx="8"/>
+<text class="t" x="320" y="62" text-anchor="middle">Entra ID</text>
+<text class="ts" x="320" y="78" text-anchor="middle">identity provider</text>
+
+<rect class="box" x="40" y="150" width="140" height="56" rx="8"/>
+<text class="t" x="110" y="176" text-anchor="middle">poc-spa</text>
+<text class="ts" x="110" y="192" text-anchor="middle">React SPA</text>
+
+<rect class="box" x="250" y="150" width="140" height="56" rx="8"/>
+<text class="t" x="320" y="176" text-anchor="middle">poc-api</text>
+<text class="ts" x="320" y="192" text-anchor="middle">confidential client</text>
+
+<rect class="box" x="470" y="150" width="140" height="56" rx="8"/>
+<text class="t" x="540" y="176" text-anchor="middle">Azure DevOps</text>
+<text class="ts" x="540" y="192" text-anchor="middle">REST API</text>
+
+<line class="arr" x1="180" y1="178" x2="248" y2="178" marker-end="url(#ah2)"/>
+<text class="ts" x="214" y="170" text-anchor="middle">token for API</text>
+<line class="arr" x1="390" y1="178" x2="468" y2="178" marker-end="url(#ah2)"/>
+<text class="ts" x="429" y="170" text-anchor="middle">Bearer token</text>
+
+<line x1="320" y1="150" x2="320" y2="90" stroke="#888780" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="ts" x="312" y="123" text-anchor="end">OBO exchange</text>
+<rect class="teal" x="330" y="102" width="104" height="22" rx="8"/>
+<text class="ts tealtx" x="382" y="117" text-anchor="middle">client secret</text>
+
+<rect class="teal" x="40" y="222" width="570" height="32" rx="8"/>
+<text class="th tealtx" x="56" y="242">ADO sees the signed-in user — per-user access, secret to rotate</text>
+
+<line x1="40" y1="273" x2="640" y2="273" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+<text class="th" x="40" y="298">Proposed — Managed identity</text>
+
+<rect class="box" x="250" y="312" width="140" height="48" rx="8"/>
+<text class="t" x="320" y="334" text-anchor="middle">Entra ID</text>
+<text class="ts" x="320" y="350" text-anchor="middle">identity provider</text>
+
+<rect class="box" x="40" y="422" width="140" height="56" rx="8"/>
+<text class="t" x="110" y="448" text-anchor="middle">poc-spa</text>
+<text class="ts" x="110" y="464" text-anchor="middle">React SPA</text>
+
+<rect class="box" x="250" y="422" width="140" height="56" rx="8"/>
+<text class="t" x="320" y="448" text-anchor="middle">poc-api</text>
+<text class="ts" x="320" y="464" text-anchor="middle">hosted in Azure</text>
+
+<rect class="box" x="470" y="422" width="140" height="56" rx="8"/>
+<text class="t" x="540" y="448" text-anchor="middle">Azure DevOps</text>
+<text class="ts" x="540" y="464" text-anchor="middle">REST API</text>
+
+<line class="arr" x1="180" y1="450" x2="248" y2="450" marker-end="url(#ah2)"/>
+<text class="ts" x="214" y="442" text-anchor="middle">token for API</text>
+<line class="arr" x1="390" y1="450" x2="468" y2="450" marker-end="url(#ah2)"/>
+<text class="ts" x="429" y="442" text-anchor="middle">Bearer token</text>
+
+<line x1="320" y1="422" x2="320" y2="362" stroke="#888780" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="ts" x="312" y="395" text-anchor="end">token request</text>
+<rect class="teal" x="330" y="374" width="104" height="22" rx="8"/>
+<text class="ts tealtx" x="382" y="389" text-anchor="middle">no secret</text>
+
+<rect class="teal" x="40" y="486" width="570" height="32" rx="8"/>
+<text class="th tealtx" x="56" y="506">ADO sees the API's own identity — one service account, no secret</text>
+</svg>

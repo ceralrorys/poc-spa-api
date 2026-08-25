@@ -28,3 +28,9 @@ export const apiRequest = {
 export const breakfastRequest = {
   scopes: ["api://221f1109-dea1-43f4-b15f-338a9248d7be/Breakfast.Read"],
 };
+
+// Token for our API carrying AzureDevOps.Read. The API then exchanges this
+// (On-Behalf-Of) for an Azure DevOps token — the SPA never talks to ADO directly.
+export const adoRequest = {
+  scopes: ["api://221f1109-dea1-43f4-b15f-338a9248d7be/AzureDevOps.Read"],
+};
