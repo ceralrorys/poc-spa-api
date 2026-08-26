@@ -7,16 +7,15 @@ using Microsoft.Identity.Web;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    // Validate incoming tokens (as before) AND become a confidential client that
-    // can exchange the caller's token for downstream tokens via the OBO flow.
-    // This needs a client secret/certificate (see AzureAd:ClientCredentials in config).
-    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"))
-        .EnableTokenAcquisitionToCallDownstreamApi()
-        .AddInMemoryTokenCaches();
+    // Validate incoming tokens from the SPA. That's all this API needs from
+    // Microsoft.Identity.Web now — outbound calls to Azure DevOps use the
+    // service's managed identity (see the /ado/projects endpoint), so no
+    // confidential-client / OBO / client-secret plumbing is required.
+    .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
 
 builder.Services.AddAuthorization();
 
-// Used to call the Azure DevOps REST API once we have an OBO token.
+// Used to call the Azure DevOps REST API once we have a managed-identity token.
 builder.Services.AddHttpClient();
 
 builder.Services.AddCors(options =>
@@ -54,8 +53,8 @@ app.MapGet("/breakfast-list", () => new[]
 // --- Azure DevOps via managed identity --------------------------------------
 // The caller must still present a token for THIS API carrying the
 // AzureDevOps.Read scope (our own authorization gate). To reach Azure DevOps we
-// no longer act as the user (OBO): instead we ask Azure for an app-only token
-// belonging to THIS service's own identity, and call ADO as that identity.
+// ask Azure for an app-only token belonging to THIS service's own identity
+// (its managed identity), and call ADO as that identity.
 app.MapGet("/ado/projects", async (
     IHttpClientFactory httpClientFactory,
     IConfiguration config) =>

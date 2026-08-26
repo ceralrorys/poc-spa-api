@@ -1,5 +1,10 @@
 # Connecting poc-api to Azure DevOps (On-Behalf-Of flow)
 
+> **⚠️ Retired.** poc-api no longer uses this OBO flow. It now reaches Azure DevOps
+> via managed identity — see
+> [azure-devops-managed-identity-setup.md](azure-devops-managed-identity-setup.md).
+> This document is kept for reference only.
+
 This adds a `/ado/projects` endpoint to **poc-api** that lists the projects in your
 Azure DevOps organization **as the signed-in user**, using the OAuth 2.0
 On-Behalf-Of (OBO) flow.
