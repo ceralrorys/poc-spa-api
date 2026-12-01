@@ -8,6 +8,7 @@ obj/
 appsettings.*.local.json
 secrets.json
 *.pfx
+.env
 
 ## Node / Vite / React (poc-spa)
 node_modules/

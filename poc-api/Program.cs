@@ -4,6 +4,12 @@ using Azure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Identity.Web;
 
+// Loads .env (git-ignored) into process environment variables, using the same
+// "__" nesting that Azure App Settings use, so appsettings.json's blanks get
+// overridden the same way locally as they will be in Azure. No-ops if .env
+// doesn't exist (e.g. in Azure, where App Settings are already env vars).
+DotNetEnv.Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -18,6 +24,21 @@ builder.Services.AddAuthorization();
 // Used to call the Azure DevOps REST API once we have a managed-identity token.
 builder.Services.AddHttpClient();
 
+// --- Optional feature: Application Insights ---------------------------------
+// "Setting present = feature on," same as Phase 2 — but unlike Azure DevOps,
+// there's no managed identity here at all. The connection string itself is the
+// whole credential, so there's no token request and no role for infra to
+// grant poc-api-spa. Missing is a valid config, not a Phase 3 fail-fast error
+// — logs just stay on the console, same as before this phase existed.
+var appInsightsConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
+{
+    builder.Services.AddApplicationInsightsTelemetry(options =>
+    {
+        options.ConnectionString = appInsightsConnectionString;
+    });
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -29,6 +50,30 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// --- Fail fast + safe logging ------------------------------------------------
+// Checked once, right after configuration is fully merged and before the app
+// starts listening. Settings the app truly can't run without must be present;
+// if one isn't, we throw naming the exact key, and the app refuses to start —
+// instead of starting fine and failing later, confusingly, on whichever
+// request happens to need it first. This does NOT apply to optional settings
+// (e.g. a future BlobStore:ContainerUrl toggle) — missing is valid for those.
+string RequireSetting(string key)
+{
+    var value = app.Configuration[key];
+    if (string.IsNullOrWhiteSpace(value))
+        throw new InvalidOperationException($"Missing required setting: {key}");
+    return value;
+}
+
+var tenantId = RequireSetting("AzureAd:TenantId");
+var clientId = RequireSetting("AzureAd:ClientId");
+var adoOrganization = RequireSetting("AzureDevOps:Organization");
+
+// Safe to log: identifiers, not secrets (see Phase 0). Never log a secret here.
+app.Logger.LogInformation("Configured AzureAd tenant: {TenantId}", tenantId);
+app.Logger.LogInformation("Configured AzureAd client: {ClientId}", clientId);
+app.Logger.LogInformation("Configured Azure DevOps organization: {Organization}", adoOrganization);
 
 app.UseCors();
 app.UseAuthentication();
@@ -55,13 +100,12 @@ app.MapGet("/breakfast-list", () => new[]
 // AzureDevOps.Read scope (our own authorization gate). To reach Azure DevOps we
 // ask Azure for an app-only token belonging to THIS service's own identity
 // (its managed identity), and call ADO as that identity.
-app.MapGet("/ado/projects", async (
-    IHttpClientFactory httpClientFactory,
-    IConfiguration config) =>
+app.MapGet("/ado/projects", async (IHttpClientFactory httpClientFactory) =>
 {
-    var organization = config["AzureDevOps:Organization"];
-    if (string.IsNullOrWhiteSpace(organization))
-        return Results.Problem("AzureDevOps:Organization is not configured.");
+    // No presence check needed here — startup's fail-fast check (above)
+    // already guarantees AzureDevOps:Organization is set before any request
+    // can arrive.
+    var organization = adoOrganization;
 
     // 499b84ac-1321-427f-aa17-267ca6975798 is the fixed app ID of Azure DevOps.
     // ".default" asks for an app-only token for that resource.
